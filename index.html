@@ -1,0 +1,1437 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảo Vệ Môi Trường & Sống Xanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --bg-alt: #ece6da;
+      --surface: #ffffff;
+      --ink: #102019;
+      --ink-soft: #485b52;
+      --emerald: #0f5138;
+      --mint: #19a370;
+      --coral: #e85d3f;
+      --gold: #f2b749;
+      --line: rgba(16, 32, 25, 0.12);
+      --shadow: 0 24px 60px rgba(15, 45, 32, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated Intro Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: var(--emerald);
+      display: grid;
+      place-items: center;
+      transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s ease 0.55s;
+      clip-path: inset(0 0 0 0);
+    }
+    .preloader.done {
+      clip-path: inset(0 0 100% 0);
+      pointer-events: none;
+    }
+    .preloader-inner {
+      text-align: center;
+      color: var(--bg);
+    }
+    .preloader-logo {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      overflow: hidden;
+    }
+    .preloader-logo span {
+      display: inline-block;
+      transform: translateY(100%);
+      animation: preUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .preloader-logo em { color: var(--gold); font-style: normal; }
+    .preloader-bar {
+      width: 180px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      margin: 18px auto 0;
+      overflow: hidden;
+    }
+    .preloader-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--coral), var(--mint));
+      animation: preLoad 1.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+    @keyframes preUp { to { transform: translateY(0); } }
+    @keyframes preLoad { to { width: 100%; } }
+
+    /* Cinema Page Transition Curtain (when clicking nav links) */
+    .route-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .route-curtain div {
+      background: linear-gradient(180deg, var(--emerald), #0b3c29);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.42s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    .route-curtain div:nth-child(2) {
+      background: linear-gradient(180deg, var(--coral), #c24429);
+      transition-delay: 0.05s;
+    }
+    .route-curtain div:nth-child(3) {
+      background: linear-gradient(180deg, var(--mint), var(--emerald));
+      transition-delay: 0.1s;
+    }
+    .route-curtain.enter div {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    .route-curtain.exit div {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    /* Ambient Particles Canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Dual Spring Cursor */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .cursor-dot { width: 8px; height: 8px; background: var(--coral); }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 2px solid rgba(15, 81, 56, 0.55);
+      background: rgba(25, 163, 112, 0.05);
+    }
+    .cursor-ring.active {
+      width: 62px; height: 62px;
+      border-color: var(--coral);
+      background: rgba(232, 93, 63, 0.12);
+    }
+
+    /* Click Shockwave & Confetti */
+    .shockwave {
+      position: fixed;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid var(--coral);
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: shockAnim 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shockAnim {
+      to { transform: translate(-50%, -50%) scale(4.5); opacity: 0; }
+    }
+    .spark {
+      position: fixed;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9997;
+      animation: sparkFly 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0) rotate(220deg); opacity: 0; }
+    }
+
+    /* Scroll Progress Bar */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px; width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--gold), var(--coral));
+      z-index: 300;
+      box-shadow: 0 0 14px rgba(232, 93, 63, 0.55);
+    }
+
+    /* Floating Section Dot Navigation */
+    .dot-nav {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dot-nav a {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: rgba(16, 32, 25, 0.22);
+      border: 2px solid transparent;
+      transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+      position: relative;
+    }
+    .dot-nav a:hover, .dot-nav a.current {
+      background: var(--coral);
+      transform: scale(1.35);
+      box-shadow: 0 0 0 4px rgba(232, 93, 63, 0.2);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 6%;
+      background: rgba(247, 244, 238, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      transition: box-shadow 0.3s ease;
+    }
+    header.scrolled { box-shadow: 0 12px 32px rgba(15, 45, 32, 0.09); }
+
+    .brand {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.03em;
+      transition: transform 0.25s;
+      white-space: nowrap;
+    }
+    .brand:hover { transform: scale(1.06); }
+    .brand em { color: var(--coral); font-style: normal; }
+
+    nav { display: flex; gap: 22px; align-items: center; }
+    nav a {
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 0.9rem;
+      position: relative;
+      padding-bottom: 3px;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0; height: 2.5px;
+      background: linear-gradient(90deg, var(--coral), var(--gold));
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    nav a:hover { color: var(--emerald); }
+    nav a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: linear-gradient(120deg, var(--emerald), var(--mint));
+      color: #fff !important;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 22px rgba(25, 163, 112, 0.28);
+      transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+    }
+    .nav-cta::after { display: none; }
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 28px rgba(232, 93, 63, 0.32);
+    }
+
+    /* Multi-style Scroll Reveals */
+    .reveal {
+      opacity: 0;
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform, clip-path;
+    }
+    .reveal[data-anim="up"] { transform: translateY(48px); }
+    .reveal[data-anim="left"] { transform: translateX(-52px) rotate(-1deg); }
+    .reveal[data-anim="right"] { transform: translateX(52px) rotate(1deg); }
+    .reveal[data-anim="pop"] { transform: scale(0.84); }
+    .reveal[data-anim="wipe"] { clip-path: inset(0 100% 0 0); transform: translateX(18px); }
+    .reveal.show {
+      opacity: 1;
+      transform: translate(0, 0) scale(1) rotate(0deg);
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* 3D Tilt + Spotlight */
+    .tilt-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.32s ease, border-color 0.3s ease;
+    }
+    .tilt-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 183, 73, 0.25), transparent 58%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 3;
+    }
+    .tilt-card:hover::before { opacity: 1; }
+
+    /* Ripple */
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: 58px 6% 84px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+      min-height: calc(100vh - 70px);
+      background:
+        radial-gradient(circle at 88% 18%, rgba(232, 93, 63, 0.18), transparent 42%),
+        radial-gradient(circle at 12% 86%, rgba(25, 163, 112, 0.18), transparent 46%),
+        radial-gradient(circle at 50% 45%, rgba(242, 183, 73, 0.11), transparent 55%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--emerald);
+      background: rgba(25, 163, 112, 0.12);
+      padding: 7px 16px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(25, 163, 112, 0.25);
+    }
+    .eyebrow i {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--coral);
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.45; }
+    }
+
+    .hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 6.4vw, 5.8rem);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      margin-bottom: 22px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, var(--coral), var(--gold), var(--mint));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+      display: inline-block;
+      animation: shimmerText 5s linear infinite;
+    }
+    @keyframes shimmerText {
+      to { background-position: 200% center; }
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--ink-soft);
+      max-width: 520px;
+      margin-bottom: 34px;
+    }
+    .hero-sub strong { color: var(--ink); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-box:hover { border-color: var(--coral); }
+    .kpi-box .n {
+      font-family: 'Fraunces', serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--emerald);
+      line-height: 1.05;
+    }
+    .kpi-box .t { font-size: 0.8rem; color: var(--ink-soft); margin-top: 4px; }
+
+    /* Hero Visual Stage */
+    .visual-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .orbit-card {
+      width: min(425px, 88vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 40px;
+      background: linear-gradient(155deg, #0b3c29, var(--emerald) 55%, var(--mint));
+      padding: 32px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 38px 86px rgba(15, 81, 56, 0.36);
+      transform: rotate(-3deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+    }
+    .visual-stage:hover .orbit-card {
+      transform: rotate(0deg) scale(1.035);
+      box-shadow: 0 44px 96px rgba(15, 81, 56, 0.42), 0 0 48px rgba(242, 183, 73, 0.32);
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(247, 244, 238, 0.36);
+      animation: spinSimple 24s linear infinite;
+      pointer-events: none;
+    }
+    .planet {
+      width: 72%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #8bd6f5, #1f7fa6 62%, #0d3a50 100%);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset -18px -22px 42px rgba(0, 0, 0, 0.46), 0 0 0 10px rgba(255, 255, 255, 0.18);
+    }
+    .planet-map {
+      position: absolute;
+      inset: 0;
+      width: 200%;
+      height: 100%;
+      display: flex;
+      animation: drift 18s linear infinite;
+    }
+    .planet-map svg { width: 50%; height: 100%; }
+    @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes spinSimple { to { transform: rotate(360deg); } }
+
+    .float-badge {
+      position: absolute;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      font-size: 0.85rem;
+      font-weight: 800;
+      animation: floatY 4.2s ease-in-out infinite;
+      z-index: 4;
+    }
+    .float-badge.top { top: 4px; right: 0; border-left: 4px solid var(--coral); }
+    .float-badge.bottom { bottom: 4px; left: 0; border-left: 4px solid var(--gold); animation-delay: 1.4s; }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Vibrant Marquee Ribbon */
+    .ribbon {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, var(--emerald), #126143, var(--emerald));
+      color: var(--bg);
+      padding: 16px 0;
+      overflow: hidden;
+      border-top: 3px solid var(--gold);
+      border-bottom: 3px solid var(--coral);
+    }
+    .ribbon-track {
+      display: flex;
+      gap: 34px;
+      width: max-content;
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      animation: ribbonMove 20s linear infinite;
+    }
+    .ribbon:hover .ribbon-track { animation-play-state: paused; }
+    @keyframes ribbonMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Shared Section */
+    section { position: relative; z-index: 2; padding: 96px 6%; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+    .sec-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.25rem, 4.6vw, 3.7rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .sec-note { max-width: 360px; color: var(--ink-soft); font-size: 0.95rem; }
+
+    /* 01 Shields */
+    .shields-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 24px;
+    }
+    .shield-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      height: 100%;
+    }
+    .shield-tile:hover {
+      border-color: var(--mint);
+      box-shadow: 0 34px 70px rgba(15, 81, 56, 0.24);
+    }
+    .tile-media { height: 220px; overflow: hidden; border-radius: 25px 25px 0 0; }
+    .shields-grid > .reveal:first-child .tile-media { height: 260px; }
+    .tile-media svg { width: 100%; height: 100%; display: block; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .shield-tile:hover .tile-media svg { transform: scale(1.09); }
+    .tile-body { padding: 26px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .tile-tag { font-size: 0.76rem; font-weight: 800; color: var(--coral); letter-spacing: 0.1em; }
+    .tile-body h3 { font-family: 'Fraunces', serif; font-size: 1.75rem; }
+    .tile-body p { color: var(--ink-soft); font-size: 0.93rem; }
+
+    /* 02 Facts */
+    .facts-wrap {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs { display: flex; gap: 10px; }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .tab-btn:hover { transform: translateY(-2px); }
+    .tab-btn.active {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+      box-shadow: 0 12px 24px rgba(15, 81, 56, 0.26);
+    }
+    .facts-panel {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: stretch;
+      animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-metric {
+      background: linear-gradient(155deg, #0b3c29, var(--emerald));
+      color: #fff;
+      border-radius: 28px;
+      padding: 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      height: 100%;
+    }
+    .hero-metric .big {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(4.4rem, 7.5vw, 6.6rem);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 0.95;
+    }
+    .metrics-stack { display: grid; gap: 14px; }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 30px rgba(16, 32, 25, 0.06);
+    }
+    .metric-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 12px; }
+    .metric-val { font-family: 'Fraunces', serif; font-size: 1.65rem; font-weight: 900; color: var(--coral); white-space: nowrap; }
+    .metric-desc { color: var(--ink-soft); font-size: 0.9rem; }
+    .bar-track { height: 10px; background: var(--bg-alt); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--gold), var(--coral));
+      border-radius: 999px;
+      transition: width 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hidden { display: none !important; }
+
+    /* 03 Transition Banner */
+    .shift-wrap { position: relative; z-index: 2; padding: 0 6%; }
+    .shift-banner {
+      border-radius: 34px;
+      padding: 72px 7%;
+      background: linear-gradient(125deg, var(--coral) 0%, #c9482c 42%, var(--emerald) 100%);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      box-shadow: 0 30px 70px rgba(232, 93, 63, 0.28);
+    }
+    .shift-banner h2 { font-family: 'Fraunces', serif; font-size: clamp(2.3rem, 4.5vw, 3.8rem); line-height: 1.02; }
+    .shift-banner .pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      backdrop-filter: blur(8px);
+    }
+
+    /* 04 Journey */
+    .journey-box { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .step-tabs { display: grid; gap: 12px; }
+    .step-btn {
+      text-align: left; width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px 22px;
+      cursor: pointer;
+      display: flex; gap: 16px; align-items: center;
+      transition: transform 0.25s, background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .step-btn:hover { transform: translateX(8px); border-color: var(--coral); }
+    .step-btn .idx { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.4rem; color: var(--coral); }
+    .step-btn.active {
+      background: linear-gradient(120deg, var(--emerald), var(--mint));
+      color: #fff;
+      border-color: var(--emerald);
+      transform: translateX(10px);
+      box-shadow: 0 18px 36px rgba(15, 81, 56, 0.28);
+    }
+    .step-btn.active .idx { color: var(--gold); }
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .detail-card.pop { animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes popIn {
+      0% { transform: scale(0.94) translateY(10px); opacity: 0.5; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .detail-card h3 { font-family: 'Fraunces', serif; font-size: 2.2rem; margin-bottom: 12px; }
+    .detail-card p { color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 22px; }
+    .quote-strip {
+      background: linear-gradient(110deg, var(--gold), #ffd166);
+      color: var(--ink);
+      padding: 18px 22px;
+      border-radius: 16px;
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    /* 05 Pledge */
+    .pledge-box { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; }
+    .meter-row { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
+    .meter { height: 13px; background: var(--bg-alt); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .meter > div {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--gold), var(--coral));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .check-list { display: grid; gap: 12px; }
+    .check-card {
+      display: flex; gap: 14px; align-items: center;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: transform 0.22s, border-color 0.22s, background 0.22s, box-shadow 0.22s;
+    }
+    .check-card:hover { transform: translateY(-3px); border-color: var(--mint); box-shadow: 0 12px 26px rgba(25, 163, 112, 0.16); }
+    .check-card.done {
+      border-color: var(--emerald);
+      background: rgba(25, 163, 112, 0.1);
+      box-shadow: 0 12px 26px rgba(15, 81, 56, 0.16);
+    }
+    .box-tick {
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 2px solid var(--emerald);
+      display: grid; place-items: center;
+      font-weight: 900; color: transparent; flex-shrink: 0;
+      transition: 0.25s;
+    }
+    .check-card.done .box-tick { background: var(--emerald); color: #fff; transform: scale(1.1); }
+
+    .poster-card {
+      background: linear-gradient(155deg, var(--ink), #0b3c29);
+      color: #fff;
+      border-radius: 30px;
+      padding: 40px;
+      box-shadow: 0 32px 72px rgba(16, 32, 25, 0.34);
+    }
+    .poster-card h3 { font-family: 'Fraunces', serif; font-size: 2.7rem; line-height: 1.04; margin-bottom: 14px; }
+    .poster-card span { color: var(--gold); font-style: italic; }
+    .poster-card p { color: rgba(247, 244, 238, 0.82); margin-bottom: 24px; }
+    .btn-wrap { display: inline-block; transition: transform 0.2s ease-out; }
+    .action-btn {
+      background: linear-gradient(110deg, var(--coral), var(--gold));
+      color: var(--ink);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(232, 93, 63, 0.42);
+      transition: box-shadow 0.25s, filter 0.25s, transform 0.15s;
+    }
+    .action-btn:hover { filter: brightness(1.06); box-shadow: 0 18px 36px rgba(242, 183, 73, 0.48); }
+    .action-btn:active { transform: scale(0.95); }
+    .feedback { margin-top: 14px; font-size: 0.94rem; color: var(--gold); min-height: 24px; font-weight: 700; }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--line);
+      padding: 28px 6%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .shields-grid, .facts-panel, .journey-box, .pledge-box { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: 1fr; }
+      .cursor-dot, .cursor-ring, .dot-nav { display: none; }
+    }
+    @media (max-width: 600px) {
+      header { padding: 14px 4%; }
+      nav { gap: 12px; }
+      nav a { font-size: 0.82rem; }
+      .nav-cta { padding: 8px 12px; }
+      .metric-top { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader Intro -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-inner">
+      <div class="preloader-logo"><span>Bảo Vệ Môi Trường<em>.</em></span></div>
+      <div class="preloader-bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Cinema Page Transition Curtain -->
+  <div class="route-curtain" id="routeCurtain">
+    <div></div><div></div><div></div>
+  </div>
+
+  <!-- Ambient Particles & Dual Cursor -->
+  <canvas id="ambientCanvas"></canvas>
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Floating Dot Nav -->
+  <div class="dot-nav" id="dotNav">
+    <a href="#top" data-sec="top" title="Trang chủ"></a>
+    <a href="#chu-de" data-sec="chu-de" title="Chủ đề"></a>
+    <a href="#so-lieu" data-sec="so-lieu" title="Số liệu"></a>
+    <a href="#hanh-dong" data-sec="hanh-dong" title="Hành động"></a>
+    <a href="#cam-ket" data-sec="cam-ket" title="Cam kết"></a>
+  </div>
+
+  <header id="siteHeader">
+    <a class="brand nav-route" href="#top">Bảo Vệ Môi Trường<em>.</em></a>
+    <nav>
+      <a class="nav-route" href="#chu-de">Chủ đề</a>
+      <a class="nav-route" href="#so-lieu">Số liệu</a>
+      <a class="nav-route" href="#hanh-dong">Hành động</a>
+      <a class="nav-route nav-cta ripple-host" href="#cam-ket">Cam kết</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="reveal" data-anim="left">
+      <div class="eyebrow"><i></i> Xin chào, hãy cùng bảo vệ môi trường</div>
+      <h1>Bảo vệ <span class="accent">môi trường</span> từ hôm nay.</h1>
+      <p class="hero-sub">
+        <strong>Mỗi hành động nhỏ</strong> mở tương lai hoàn toàn khác. Giữ nguyên thông điệp cốt lõi về thiên nhiên, khí hậu và lối sống bền vững.
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-box tilt-card ripple-host">
+          <div class="n">1.</div>
+          <div class="t">Hành tinh duy nhất của chúng ta</div>
+        </div>
+        <div class="kpi-box tilt-card ripple-host">
+          <div class="n">17.</div>
+          <div class="t">Mục tiêu phát triển bền vững của Liên Hợp Quốc</div>
+        </div>
+        <div class="kpi-box tilt-card ripple-host">
+          <div class="n">2050.</div>
+          <div class="t">Mốc trung hòa carbon nhiều quốc gia hướng tới</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="visual-stage reveal" data-anim="pop">
+      <div class="float-badge top" id="badgeTop">Hành tinh chỉ có một</div>
+      <div class="orbit-card tilt-card">
+        <div class="orbit-ring"></div>
+        <div class="planet">
+          <div class="planet-map">
+            <svg viewBox="0 0 400 400">
+              <path fill="#19a370" d="M35,100 C70,60 120,75 135,115 C145,145 110,175 80,185 C50,192 25,150 35,100 Z"/>
+              <path fill="#e85d3f" opacity="0.9" d="M125,215 C160,205 188,235 184,275 C180,315 140,335 118,310 C100,290 105,230 125,215 Z"/>
+              <path fill="#45d198" d="M235,88 C285,68 345,98 355,145 C362,180 322,214 282,202 C245,192 215,120 235,88 Z"/>
+              <path fill="#f2b749" opacity="0.92" d="M265,250 C305,242 340,265 338,295 C335,322 295,334 270,315 Z"/>
+            </svg>
+            <svg viewBox="0 0 400 400">
+              <path fill="#19a370" d="M35,100 C70,60 120,75 135,115 C145,145 110,175 80,185 C50,192 25,150 35,100 Z"/>
+              <path fill="#e85d3f" opacity="0.9" d="M125,215 C160,205 188,235 184,275 C180,315 140,335 118,310 C100,290 105,230 125,215 Z"/>
+              <path fill="#45d198" d="M235,88 C285,68 345,98 355,145 C362,180 322,214 282,202 C245,192 215,120 235,88 Z"/>
+              <path fill="#f2b749" opacity="0.92" d="M265,250 C305,242 340,265 338,295 C335,322 295,334 270,315 Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="float-badge bottom" id="badgeBottom">Sống xanh • Tái chế • Bảo tồn</div>
+    </div>
+  </section>
+
+  <div class="ribbon">
+    <div class="ribbon-track">
+      <span>SỐNG XANH</span><span>✳</span><span>TRỒNG CÂY</span><span>✳</span><span>KHÔNG RÁC NHỰA</span><span>✳</span>
+      <span>BẢO TỒN</span><span>✳</span><span>ĐA DẠNG SINH HỌC</span><span>✳</span><span>TÁI CHẾ</span><span>✳</span>
+      <span>NĂNG LƯỢNG SẠCH</span><span>✳</span>
+      <span>SỐNG XANH</span><span>✳</span><span>TRỒNG CÂY</span><span>✳</span><span>KHÔNG RÁC NHỰA</span><span>✳</span>
+      <span>BẢO TỒN</span><span>✳</span><span>ĐA DẠNG SINH HỌC</span><span>✳</span><span>TÁI CHẾ</span><span>✳</span>
+      <span>NĂNG LƯỢNG SẠCH</span><span>✳</span>
+    </div>
+  </div>
+
+  <!-- 01 -->
+  <section id="chu-de">
+    <div class="sec-head reveal" data-anim="wipe">
+      <div>
+        <div class="sec-kicker">01 / Chủ đề nổi bật</div>
+        <h2 class="sec-title">Ba lá chắn của hành tinh</h2>
+      </div>
+      <p class="sec-note">Ba hệ thống giữ cân bằng sự sống cần được ưu tiên bảo vệ ngay lúc này.</p>
+    </div>
+
+    <div class="shields-grid">
+      <div class="reveal" data-anim="up" style="transition-delay:0ms;">
+        <article class="shield-tile tilt-card ripple-host">
+          <div class="tile-media">
+            <svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice">
+              <rect width="420" height="260" fill="#0f5138"/>
+              <circle cx="330" cy="70" r="38" fill="#f2b749"/>
+              <polygon points="0,260 65,120 130,260" fill="#0b3c29"/>
+              <polygon points="95,260 175,90 255,260" fill="#19a370"/>
+              <polygon points="215,260 300,115 385,260" fill="#136a4a"/>
+              <polygon points="315,260 385,140 455,260" fill="#e85d3f" opacity="0.9"/>
+            </svg>
+          </div>
+          <div class="tile-body">
+            <div class="tile-tag">01 / RỪNG</div>
+            <h3>Rừng</h3>
+            <p>Lá phổi xanh hấp thụ CO₂, giữ nước và là nhà của phần lớn đa dạng sinh học trên cạn.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="reveal" data-anim="up" style="transition-delay:120ms;">
+        <article class="shield-tile tilt-card ripple-host">
+          <div class="tile-media">
+            <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="220" fill="#0d4459"/>
+              <circle cx="90" cy="62" r="26" fill="#f7f4ee" opacity="0.92"/>
+              <path d="M0,120 Q100,90 200,122 T400,116 L400,220 L0,220 Z" fill="#1982a3"/>
+              <path d="M0,162 Q100,136 200,165 T400,158 L400,220 L0,220 Z" fill="#0a2e3c"/>
+            </svg>
+          </div>
+          <div class="tile-body">
+            <div class="tile-tag">02 / ĐẠI DƯƠNG</div>
+            <h3>Đại dương</h3>
+            <p>Điều hòa khí hậu và nuôi sống hàng tỷ người, nhưng đang oằn mình vì rác nhựa và axit hóa.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="reveal" data-anim="up" style="transition-delay:240ms;">
+        <article class="shield-tile tilt-card ripple-host">
+          <div class="tile-media">
+            <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="220" fill="#ece6da"/>
+              <path d="M0,185 Q140,152 280,182 T400,175 L400,220 L0,220 Z" fill="#0f5138"/>
+              <rect x="117" y="102" width="6" height="86" fill="#102019"/>
+              <g transform="translate(120,102)">
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
+                  <polygon points="0,0 -4,-52 4,-52" fill="#e85d3f"/>
+                  <polygon points="0,0 47,26 42,33" fill="#19a370"/>
+                  <polygon points="0,0 -47,26 -42,33" fill="#19a370"/>
+                </g>
+              </g>
+              <circle cx="120" cy="102" r="5" fill="#102019"/>
+              <rect x="267" y="84" width="6" height="104" fill="#102019"/>
+              <g transform="translate(270,84)">
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4.6s" repeatCount="indefinite"/>
+                  <polygon points="0,0 -5,-62 5,-62" fill="#e85d3f"/>
+                  <polygon points="0,0 56,31 51,39" fill="#0f5138"/>
+                  <polygon points="0,0 -56,31 -51,39" fill="#0f5138"/>
+                </g>
+              </g>
+              <circle cx="270" cy="84" r="6" fill="#102019"/>
+            </svg>
+          </div>
+          <div class="tile-body">
+            <div class="tile-tag">03 / KHÔNG KHÍ</div>
+            <h3>Không khí</h3>
+            <p>Năng lượng gió, mặt trời và giao thông xanh giúp giảm khí thải và ô nhiễm bụi mịn.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="facts-wrap" id="so-lieu">
+    <div class="sec-head reveal" data-anim="wipe">
+      <div>
+        <div class="sec-kicker">02 / Thực trạng</div>
+        <h2 class="sec-title">Số liệu. Sự thật.</h2>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active ripple-host" data-tab="chart">Biểu đồ</button>
+        <button class="tab-btn ripple-host" data-tab="cards">Thẻ tóm tắt</button>
+      </div>
+    </div>
+
+    <div class="facts-panel" id="panel-chart">
+      <div class="reveal" data-anim="left">
+        <div class="hero-metric tilt-card">
+          <div>
+            <div class="sec-kicker" style="color:var(--gold)">Mất rừng hằng năm</div>
+            <div class="big" data-target="10">0</div>
+            <p><strong>triệu ha</strong> diện tích rừng mất đi mỗi năm (FAO, 2015–2020)</p>
+          </div>
+          <div style="font-size:0.85rem; opacity:0.75;">Số liệu mang tính tham khảo.</div>
+        </div>
+      </div>
+
+      <div class="metrics-stack">
+        <div class="reveal" data-anim="right" style="transition-delay:60ms;">
+          <div class="metric-card tilt-card">
+            <div class="metric-top">
+              <strong>Nhiệt độ toàn cầu</strong>
+              <span class="metric-val">+1,1°C</span>
+            </div>
+            <div class="metric-desc">Nhiệt độ trung bình toàn cầu đã tăng so với thời kỳ tiền công nghiệp.</div>
+            <div class="bar-track"><div class="bar-fill" data-width="55%"></div></div>
+          </div>
+        </div>
+        <div class="reveal" data-anim="right" style="transition-delay:160ms;">
+          <div class="metric-card tilt-card">
+            <div class="metric-top">
+              <strong>Rác nhựa đại dương</strong>
+              <span class="metric-val">~8 triệu tấn</span>
+            </div>
+            <div class="metric-desc">Rác nhựa ước tính đổ ra đại dương mỗi năm.</div>
+            <div class="bar-track"><div class="bar-fill" data-width="80%"></div></div>
+          </div>
+        </div>
+        <div class="reveal" data-anim="right" style="transition-delay:260ms;">
+          <div class="metric-card tilt-card">
+            <div class="metric-top">
+              <strong>Lãng phí thực phẩm</strong>
+              <span class="metric-val">1/3</span>
+            </div>
+            <div class="metric-desc">Lượng thực phẩm sản xuất ra bị lãng phí trên toàn thế giới.</div>
+            <div class="bar-track"><div class="bar-fill" data-width="34%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="facts-panel hidden" id="panel-cards">
+      <div class="metric-card tilt-card">
+        <div class="metric-val">10 triệu ha / năm</div>
+        <p class="metric-desc">Diện tích rừng mất đi mỗi năm (FAO, 2015–2020).</p>
+      </div>
+      <div class="metrics-stack">
+        <div class="metric-card tilt-card"><strong>+1,1°C</strong> — Tăng so với thời kỳ tiền công nghiệp.</div>
+        <div class="metric-card tilt-card"><strong>~8 triệu tấn</strong> — Rác nhựa đổ ra đại dương mỗi năm.</div>
+        <div class="metric-card tilt-card"><strong>1/3</strong> — Thực phẩm sản xuất ra bị lãng phí toàn cầu.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <div class="shift-wrap">
+    <div class="reveal" data-anim="pop">
+      <div class="shift-banner tilt-card">
+        <div>
+          <div class="sec-kicker" style="color:#fff; opacity:0.9;">03 / Chuyển đổi</div>
+          <h2>Từ nhận thức.<br>Đến hành động.</h2>
+        </div>
+        <div class="pill">Bắt đầu từ thói quen mỗi ngày</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 -->
+  <section id="hanh-dong">
+    <div class="sec-head reveal" data-anim="wipe">
+      <div>
+        <div class="sec-kicker">04 / Hành trình xanh</div>
+        <h2 class="sec-title">Từ ý tưởng đến cuộc sống</h2>
+      </div>
+      <p class="sec-note">Chạm từng bước để xem chi tiết áp dụng.</p>
+    </div>
+
+    <div class="journey-box">
+      <div class="step-tabs reveal" data-anim="left">
+        <button class="step-btn active ripple-host" data-step="0">
+          <span class="idx">01</span>
+          <div><strong>TỪ CHỐI</strong><div style="font-size:0.85rem; opacity:0.78;">Đồ nhựa dùng một lần</div></div>
+        </button>
+        <button class="step-btn ripple-host" data-step="1">
+          <span class="idx">02</span>
+          <div><strong>GIẢM THIỂU</strong><div style="font-size:0.85rem; opacity:0.78;">Điện, nước, thực phẩm & di chuyển</div></div>
+        </button>
+        <button class="step-btn ripple-host" data-step="2">
+          <span class="idx">03</span>
+          <div><strong>TÁI SỬ DỤNG</strong><div style="font-size:0.85rem; opacity:0.78;">Bình nước, túi vải & sửa chữa</div></div>
+        </button>
+        <button class="step-btn ripple-host" data-step="3">
+          <span class="idx">04</span>
+          <div><strong>TÁI CHẾ & PHỤC HỒI</strong><div style="font-size:0.85rem; opacity:0.78;">Phân loại, ủ phân & trồng cây</div></div>
+        </button>
+      </div>
+
+      <div class="reveal" data-anim="right">
+        <div class="detail-card tilt-card" id="detailCard">
+          <div>
+            <div class="tile-tag" id="stepTag">BƯỚC 01</div>
+            <h3 id="stepTitle">TỪ CHỐI</h3>
+            <p id="stepDesc">Nói không với đồ nhựa dùng một lần và bao bì không cần thiết.</p>
+          </div>
+          <div class="quote-strip">“Hành tinh chỉ có một. Hãy giữ nó xanh.” — Thông điệp</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="cam-ket" style="padding-top:0;">
+    <div class="pledge-box">
+      <div class="reveal" data-anim="left">
+        <div class="sec-kicker">05 / Cam kết</div>
+        <h2 class="sec-title" style="margin-bottom:14px;">Cùng hành động</h2>
+        <p class="sec-note" style="margin-bottom:20px;">Chọn những cam kết bạn sẽ thực hiện trong 30 ngày tới.</p>
+
+        <div class="meter-row">
+          <span>Tiến độ cam kết</span>
+          <span id="meterLabel">0 / 3 (0%)</span>
+        </div>
+        <div class="meter"><div id="meterFill"></div></div>
+
+        <div class="check-list">
+          <div class="check-card ripple-host" data-pledge>
+            <div class="box-tick">✓</div>
+            <div>Mang bình nước và túi vải mỗi ngày</div>
+          </div>
+          <div class="check-card ripple-host" data-pledge>
+            <div class="box-tick">✓</div>
+            <div>Phân loại rác tại nguồn</div>
+          </div>
+          <div class="check-card ripple-host" data-pledge>
+            <div class="box-tick">✓</div>
+            <div>Trồng hoặc chăm sóc một cây xanh</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" data-anim="right">
+        <div class="poster-card tilt-card">
+          <div class="sec-kicker" style="color:var(--gold);">Thử thách 30 ngày</div>
+          <h3>Hãy sống<br><span>Xanh.</span></h3>
+          <p>Lưu cam kết của bạn và chia sẻ thói quen tích cực vì một môi trường xanh.</p>
+          <div class="btn-wrap" id="saveWrap">
+            <button class="action-btn ripple-host" id="saveBtn">Xác nhận cam kết</button>
+          </div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 Bảo Vệ Môi Trường — Vì một hành tinh xanh.</div>
+    <div>Số liệu mang tính tham khảo.</div>
+  </footer>
+
+  <script>
+    // Preloader exit + trigger hero reveals
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').classList.add('done');
+        document.querySelectorAll('#top .reveal').forEach((el, idx) => {
+          setTimeout(() => el.classList.add('show'), idx * 140);
+        });
+      }, 1150);
+    });
+
+    // Cinema Page Transition when clicking navigation links
+    const curtain = document.getElementById('routeCurtain');
+    document.querySelectorAll('.nav-route, .dot-nav a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if (!href || !href.startsWith('#')) return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (!target) return;
+
+        curtain.classList.remove('exit');
+        curtain.classList.add('enter');
+
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: 'instant' });
+          curtain.classList.remove('enter');
+          curtain.classList.add('exit');
+        }, 440);
+      });
+    });
+
+    // Ambient floating leaves/dots on canvas
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const palette = ['rgba(25,163,112,0.22)', 'rgba(232,93,63,0.18)', 'rgba(242,183,73,0.24)'];
+    const particles = Array.from({ length: 24 }, (_, i) => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 5 + 3,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: Math.random() * 0.5 + 0.18,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.025,
+      color: palette[i % palette.length]
+    }));
+
+    function drawAmbient() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y > canvas.height + 16) { p.y = -16; p.x = Math.random() * canvas.width; }
+        if (p.x > canvas.width + 16) p.x = -16;
+        if (p.x < -16) p.x = canvas.width + 16;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.7, p.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      requestAnimationFrame(drawAmbient);
+    }
+    drawAmbient();
+
+    // Dual Spring Cursor
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+    window.addEventListener('pointermove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    });
+    function ringLoop() {
+      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(ringLoop);
+    }
+    ringLoop();
+    document.querySelectorAll('a, button, .check-card, .tilt-card').forEach(el => {
+      el.addEventListener('pointerenter', () => ring.classList.add('active'));
+      el.addEventListener('pointerleave', () => ring.classList.remove('active'));
+    });
+
+    // Click shockwave + confetti burst
+    const sparkColors = ['#0f5138', '#19a370', '#e85d3f', '#f2b749'];
+    function burstAt(x, y, count = 12) {
+      const wave = document.createElement('span');
+      wave.className = 'shockwave';
+      wave.style.left = x + 'px'; wave.style.top = y + 'px';
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 550);
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.className = 'spark';
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const d = 40 + Math.random() * 64;
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        s.style.background = sparkColors[i % sparkColors.length];
+        s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+        s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 780);
+      }
+    }
+    document.addEventListener('click', (e) => burstAt(e.clientX, e.clientY, 10));
+
+    // Ripple
+    document.querySelectorAll('.ripple-host').forEach(host => {
+      host.addEventListener('click', (e) => {
+        const rect = host.getBoundingClientRect();
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        const size = Math.max(rect.width, rect.height);
+        r.style.width = r.style.height = size + 'px';
+        r.style.left = e.clientX - rect.left - size / 2 + 'px';
+        r.style.top = e.clientY - rect.top - size / 2 + 'px';
+        host.appendChild(r);
+        setTimeout(() => r.remove(), 600);
+      });
+    });
+
+    // 3D Tilt + Spotlight
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const rX = ((y / rect.height) - 0.5) * -9;
+        const rY = ((x / rect.width) - 0.5) * 9;
+        card.style.setProperty('--mx', (x / rect.width) * 100 + '%');
+        card.style.setProperty('--my', (y / rect.height) * 100 + '%');
+        card.style.transform = `perspective(900px) rotateX(${rX}deg) rotateY(${rY}deg) translateY(-5px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+
+    // Magnetic button wrapper
+    const saveWrap = document.getElementById('saveWrap');
+    saveWrap.addEventListener('pointermove', (e) => {
+      const rect = saveWrap.getBoundingClientRect();
+      saveWrap.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.28}px, ${(e.clientY - rect.top - rect.height / 2) * 0.28}px)`;
+    });
+    saveWrap.addEventListener('pointerleave', () => { saveWrap.style.transform = ''; });
+
+    // Scroll progress, header shadow, parallax & active dot nav
+    const progressBar = document.getElementById('progressBar');
+    const siteHeader = document.getElementById('siteHeader');
+    const badgeTop = document.getElementById('badgeTop');
+    const badgeBottom = document.getElementById('badgeBottom');
+    const sections = ['top', 'chu-de', 'so-lieu', 'hanh-dong', 'cam-ket'].map(id => document.getElementById(id));
+    const dots = document.querySelectorAll('.dot-nav a');
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+      siteHeader.classList.toggle('scrolled', y > 20);
+      if (y < window.innerHeight) {
+        badgeTop.style.marginTop = y * -0.07 + 'px';
+        badgeBottom.style.marginBottom = y * -0.06 + 'px';
+      }
+      let current = 'top';
+      sections.forEach(s => { if (s && y >= s.offsetTop - 260) current = s.id; });
+      dots.forEach(d => d.classList.toggle('current', d.dataset.sec === current));
+    }, { passive: true });
+
+    // Scroll Reveal + Counters & Bars
+    const counterEl = document.querySelector('[data-target]');
+    const bars = document.querySelectorAll('.bar-fill');
+    let animatedStats = false;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('show');
+          if (!animatedStats && e.target.closest('#so-lieu')) {
+            animatedStats = true;
+            let cur = 0;
+            const target = Number(counterEl.dataset.target);
+            const t = setInterval(() => {
+              cur += 1;
+              counterEl.textContent = cur;
+              if (cur >= target) clearInterval(t);
+            }, 68);
+            bars.forEach(b => { b.style.width = b.dataset.width; });
+          }
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.dataset.tab;
+        document.getElementById('panel-chart').classList.toggle('hidden', mode !== 'chart');
+        document.getElementById('panel-cards').classList.toggle('hidden', mode !== 'cards');
+      });
+    });
+
+    // Stepper
+    const steps = [
+      { tag: 'BƯỚC 01', title: 'TỪ CHỐI', desc: 'Nói không với đồ nhựa dùng một lần và bao bì không cần thiết.' },
+      { tag: 'BƯỚC 02', title: 'GIẢM THIỂU', desc: 'Tiết kiệm điện, nước, thực phẩm; ưu tiên đi bộ, xe đạp, phương tiện công cộng.' },
+      { tag: 'BƯỚC 03', title: 'TÁI SỬ DỤNG', desc: 'Mang theo bình nước, túi vải; sửa chữa thay vì vứt bỏ.' },
+      { tag: 'BƯỚC 04', title: 'TÁI CHẾ & PHỤC HỒI', desc: 'Phân loại rác tại nguồn, ủ phân hữu cơ, trồng thêm cây xanh.' }
+    ];
+    const detailCard = document.getElementById('detailCard');
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const s = steps[Number(btn.dataset.step)];
+        document.getElementById('stepTag').textContent = s.tag;
+        document.getElementById('stepTitle').textContent = s.title;
+        document.getElementById('stepDesc').textContent = s.desc;
+        detailCard.classList.remove('pop');
+        void detailCard.offsetWidth;
+        detailCard.classList.add('pop');
+      });
+    });
+
+    // Pledges
+    const pledgeCards = document.querySelectorAll('[data-pledge]');
+    const meterFill = document.getElementById('meterFill');
+    const meterLabel = document.getElementById('meterLabel');
+    const feedback = document.getElementById('feedback');
+
+    function updateMeter() {
+      const done = document.querySelectorAll('[data-pledge].done').length;
+      const total = pledgeCards.length;
+      const pct = Math.round((done / total) * 100);
+      meterFill.style.width = pct + '%';
+      meterLabel.textContent = `${done} / ${total} (${pct}%)`;
+    }
+    pledgeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('done');
+        updateMeter();
+      });
+    });
+    document.getElementById('saveBtn').addEventListener('click', (e) => {
+      const done = document.querySelectorAll('[data-pledge].done').length;
+      if (done === 0) {
+        feedback.textContent = 'Hãy chọn ít nhất 1 cam kết trước khi xác nhận.';
+      } else if (done === pledgeCards.length) {
+        feedback.textContent = 'Tuyệt vời! Đã lưu trọn vẹn 3/3 cam kết vì một hành tinh xanh!';
+        const rect = e.currentTarget.getBoundingClientRect();
+        burstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, 32);
+      } else {
+        feedback.textContent = `Đã lưu ${done}/${pledgeCards.length} cam kết. Tiếp tục nhé!`;
+      }
+    });
+  </script>
+</body>
+</html>
